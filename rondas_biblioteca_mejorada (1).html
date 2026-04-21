@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rondas Biblioteca PRO</title>
+
+<style>
+body{
+  margin:0;
+  font-family:'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#0f172a,#1e3a8a);
+  color:white;
+}
+.wrap{
+  max-width:520px;
+  margin:auto;
+  padding:20px;
+}
+
+h1{
+  text-align:center;
+  font-size:20px;
+  margin-bottom:5px;
+}
+
+.reloj{
+  text-align:center;
+  font-size:36px;
+  font-weight:bold;
+}
+
+.fecha{
+  text-align:center;
+  font-size:13px;
+  opacity:.8;
+  margin-bottom:15px;
+}
+
+.card{
+  background:white;
+  color:#1f2937;
+  border-radius:18px;
+  padding:16px;
+  margin-bottom:15px;
+  box-shadow:0 8px 20px rgba(0,0,0,.2);
+}
+
+.seccion{
+  font-size:12px;
+  font-weight:bold;
+  margin-bottom:8px;
+  color:#6b7280;
+}
+
+.grid{display:grid;gap:8px;}
+.emp{grid-template-columns:repeat(3,1fr);} 
+.turno{grid-template-columns:repeat(3,1fr);} 
+.zona{grid-template-columns:repeat(2,1fr);} 
+
+.btn{
+  padding:12px;
+  border-radius:10px;
+  border:none;
+  background:#f3f4f6;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.btn:hover{transform:scale(1.05);}
+.sel{background:#2563eb;color:white;font-weight:bold;}
+
+.estado{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+
+.estado button{
+  border:none;
+  border-radius:12px;
+  padding:18px 10px;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.silencio{background:#16a34a;}
+.moderado{background:#f59e0b;}
+.alto{background:#dc2626;}
+
+textarea{
+  width:100%;
+  margin-top:10px;
+  padding:10px;
+  border-radius:10px;
+  border:1px solid #ddd;
+}
+
+.alerta{
+  display:none;
+  text-align:center;
+  padding:10px;
+  border-radius:10px;
+  margin-bottom:10px;
+  font-weight:bold;
+}
+.ok{background:#dcfce7;color:#166534;}
+.warn{background:#fef3c7;color:#92400e;}
+
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<h1>📚 Rondas Biblioteca</h1>
+<div class="reloj" id="reloj"></div>
+<div class="fecha" id="fecha"></div>
+
+<div id="alerta" class="alerta"></div>
+
+<div class="card">
+<div class="seccion">Empleado</div>
+<div class="grid emp">
+<button class="btn" onclick="selEmp(this,'Manuela')">Manuela</button>
+<button class="btn" onclick="selEmp(this,'Gabriela')">Gabriela</button>
+<button class="btn" onclick="selEmp(this,'Alejandro')">Alejandro</button>
+<button class="btn" onclick="selEmp(this,'Leandra')">Leandra</button>
+<button class="btn" onclick="selEmp(this,'Karen')">Karen</button>
+<button class="btn" onclick="selEmp(this,'Erick')">Erick</button>
+</div>
+</div>
+
+<div class="card">
+<div class="seccion">Turno</div>
+<div class="grid turno">
+<button class="btn" onclick="selTurno(this,'Mañana')">🌅 Mañana</button>
+<button class="btn" onclick="selTurno(this,'Tarde')">🌇 Tarde</button>
+<button class="btn" onclick="selTurno(this,'Noche')">🌙 Noche</button>
+</div>
+
+<div class="seccion" style="margin-top:12px">Zona</div>
+<div class="grid zona">
+<button class="btn" onclick="selZona(this,'Primer piso')">📖 Primer piso</button>
+<button class="btn" onclick="selZona(this,'Segundo piso')">📚 Segundo piso</button>
+<button class="btn" onclick="selZona(this,'Sala silencio')">🤫 Silencio</button>
+<button class="btn" onclick="selZona(this,'Sala grupal')">👥 Grupal</button>
+</div>
+</div>
+
+<div class="card">
+<div class="seccion">Estado</div>
+<div class="estado">
+<button class="silencio" onclick="registrar('Silencio adecuado')">✔ Silencio</button>
+<button class="moderado" onclick="registrar('Ruido moderado')">⚠ Moderado</button>
+<button class="alto" onclick="registrar('Ruido alto')">🚨 Alto</button>
+</div>
+<textarea id="obs" placeholder="Observaciones..."></textarea>
+</div>
+
+</div>
+
+<script>
+const URL_SCRIPT="https://script.google.com/macros/s/AKfycbyqTXf1GvVVjvYY2hRXOT6A9N0pBGj_lFWhlWzfVFE9GwVVqFzSpTGGKg3yE4NSRLCj/exec";
+let empleado='',turno='',zona='';
+
+function reloj(){
+  const d=new Date();
+  document.getElementById('reloj').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  document.getElementById('fecha').textContent=d.toLocaleDateString('es-CO',{weekday:'long',month:'long',day:'numeric'});
+}
+setInterval(reloj,1000); reloj();
+
+function selEmp(el,v){document.querySelectorAll('.emp .btn').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');empleado=v;}
+function selTurno(el,v){document.querySelectorAll('.turno .btn').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');turno=v;}
+function selZona(el,v){document.querySelectorAll('.zona .btn').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');zona=v;}
+
+
+function registrar(estado){
+  if(!empleado||!turno||!zona){
+    alerta('Faltan datos','warn');
+    return;
+  }
+
+  const data={
+    empleado,
+    turno,
+    zona,
+    estado,
+    observacion:document.getElementById('obs').value,
+    hora:new Date().toLocaleTimeString(),
+    fecha:new Date().toISOString().split('T')[0]
+  };
+
+  // 🔥 CONSTRUCCIÓN CORRECTA DE PARAMS
+  const params = new URLSearchParams();
+  params.append("empleado", data.empleado);
+  params.append("turno", data.turno);
+  params.append("zona", data.zona);
+  params.append("estado", data.estado);
+  params.append("observacion", data.observacion);
+  params.append("hora", data.hora);
+  params.append("fecha", data.fecha);
+
+  fetch(URL_SCRIPT + "?" + params.toString(), {
+    method: "GET",
+    mode: "no-cors"
+  });
+
+  alerta('Registro enviado ✔','ok');
+  document.getElementById('obs').value='';
+}
+
+function alerta(msg,tipo){
+  const a=document.getElementById('alerta');
+  a.style.display='block';
+  a.textContent=msg;
+  a.className='alerta '+(tipo==='ok'?'ok':'warn');
+  setTimeout(()=>a.style.display='none',2500);
+}
+</script>
+
+</body>
+</html>
